@@ -1,0 +1,380 @@
+/* ═══════════════════════════════════════════════
+   PETRI — El ecosistema en tu pantalla.
+   Microscopía de campo oscuro: agar casi negro,
+   organismos bioluminiscentes. Fraunces + IBM Plex Mono.
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --void: #05080a;
+  --panel: rgba(7, 14, 15, 0.72);
+  --bio: #5eead4;
+  --bio-dim: rgba(94, 234, 212, 0.55);
+  --herb: #5eead4;
+  --pred: #ff7a6b;
+  --alga: #6ee7a0;
+  --gen: #e8c46a;
+  --text: #dcefea;
+  --text-dim: rgba(220, 239, 234, 0.58);
+  --line: rgba(94, 234, 212, 0.16);
+  --disp: 'Fraunces', Georgia, serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--disp);
+  -webkit-font-smoothing: antialiased;
+}
+
+#dish {
+  position: fixed;
+  inset: 0;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* halo ambiental según el clima (sequía / abundancia) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: background 1.2s ease;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, transparent 55%, rgba(5,8,10,0.55) 100%);
+}
+body[data-env="sequia"]::after {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 50%, rgba(198,142,58,0.05) 0%, transparent 55%, rgba(5,8,10,0.6) 100%);
+}
+body[data-env="abundancia"]::after {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 50%, rgba(94,234,160,0.05) 0%, transparent 55%, rgba(5,8,10,0.55) 100%);
+}
+
+/* ═══════ GATE ═══════ */
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.4rem;
+  background:
+    radial-gradient(ellipse 58% 44% at 50% 42%, rgba(94, 234, 212, 0.07), transparent 66%),
+    rgba(5, 8, 10, 0.9);
+  transition: opacity 1.4s ease, visibility 1.4s;
+}
+.gate.is-gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.gate-core { max-width: 37rem; }
+.gate-kicker {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.36em;
+  color: var(--bio-dim);
+  margin-bottom: 1.7rem;
+}
+.gate-title {
+  font-size: clamp(4rem, 15vw, 9rem);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 0.95;
+  color: var(--bio);
+  text-shadow: 0 0 80px rgba(94, 234, 212, 0.34);
+}
+.gate-sub {
+  font-size: clamp(1.15rem, 2.7vw, 1.55rem);
+  font-style: italic;
+  color: var(--text-dim);
+  margin-top: 0.7rem;
+}
+.gate-desc {
+  margin: 1.9rem auto 0;
+  max-width: 33rem;
+  font-size: 1.06rem;
+  line-height: 1.85;
+  color: var(--text-dim);
+}
+.gate-desc b { color: var(--text); font-weight: 600; }
+.gate-btn {
+  margin-top: 2.3rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--void);
+  background: linear-gradient(180deg, #8ff5e2, var(--bio) 60%, #38b39c);
+  border: none;
+  border-radius: 999px;
+  padding: 1.1rem 2.5rem;
+  cursor: pointer;
+  box-shadow: 0 0 42px rgba(94, 234, 212, 0.36);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.gate-btn.small { margin-top: 1.6rem; padding: 0.9rem 1.9rem; font-size: 0.72rem; }
+.gate-btn:hover { transform: translateY(-2px); box-shadow: 0 0 62px rgba(94, 234, 212, 0.55); }
+.gate-note {
+  margin-top: 1.4rem;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  color: var(--text-dim);
+}
+
+/* ═══════ HUD ═══════ */
+
+.hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.hud[hidden] { display: none; }
+
+.hud-brand {
+  position: absolute;
+  top: clamp(0.9rem, 2.4vw, 1.6rem);
+  left: clamp(1rem, 3vw, 2.2rem);
+}
+.hb-name {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: var(--bio);
+}
+.hb-tag {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.24em;
+  color: var(--text-dim);
+  margin-top: 0.3rem;
+}
+
+.census {
+  position: absolute;
+  top: clamp(0.9rem, 2.4vw, 1.5rem);
+  right: clamp(1rem, 3vw, 2.2rem);
+  display: flex;
+  gap: clamp(0.7rem, 2vw, 1.6rem);
+}
+.cs { text-align: right; }
+.cs-k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  margin-bottom: 0.2rem;
+}
+.cs b {
+  font-family: var(--mono);
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.v-alga { color: var(--alga); }
+.v-herb { color: var(--herb); }
+.v-pred { color: var(--pred); }
+.v-gen { color: var(--gen); }
+.v-time { color: var(--text); }
+
+/* panel laboratorio (inferior izquierda) */
+.lab {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.2rem);
+  bottom: clamp(1rem, 3vw, 1.6rem);
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.lab-graph, .lab-genes {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+.lab-k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.22em;
+  color: var(--bio-dim);
+  margin-bottom: 0.5rem;
+}
+#graph { display: block; width: 232px; height: 74px; }
+.legend { display: flex; gap: 0.9rem; margin-top: 0.5rem; }
+.lg {
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  position: relative;
+  padding-left: 0.85rem;
+}
+.lg::before {
+  content: ""; position: absolute; left: 0; top: 0.42em;
+  width: 0.5rem; height: 0.5rem; border-radius: 50%;
+}
+.lg-alga::before { background: var(--alga); }
+.lg-herb::before { background: var(--herb); }
+.lg-pred::before { background: var(--pred); }
+
+.lab-genes { display: flex; gap: 1.1rem; }
+.gc-herb { color: var(--herb); }
+.gc-pred { color: var(--pred); }
+.gene-rows { display: flex; flex-direction: column; gap: 0.34rem; min-width: 118px; }
+.gm { display: flex; align-items: center; gap: 0.4rem; }
+.gm > span {
+  font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.06em;
+  color: var(--text-dim); width: 1.7rem;
+}
+.mb {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: rgba(94, 234, 212, 0.12); overflow: hidden; display: block;
+}
+.mb i { display: block; height: 100%; background: var(--bio-dim); border-radius: 2px; }
+.gm > b {
+  font-family: var(--mono); font-size: 0.6rem; font-weight: 600;
+  color: var(--text); width: 1.9rem; text-align: right; font-variant-numeric: tabular-nums;
+}
+.gene-rows .none { font-family: var(--mono); font-size: 0.6rem; color: var(--pred); opacity: 0.7; }
+
+/* controles (inferior derecha) */
+.controls {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2.2rem);
+  bottom: clamp(1rem, 3vw, 1.6rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: auto;
+}
+.ctrl-hint {
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  max-width: 15rem;
+  text-align: right;
+  line-height: 1.6;
+  margin-bottom: 0.2rem;
+}
+.ctrl-row { display: flex; gap: 0.4rem; }
+.ctrl-btn {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--bio);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.6rem 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.18s;
+  backdrop-filter: blur(8px);
+}
+.ctrl-btn:hover { background: rgba(94, 234, 212, 0.14); border-color: var(--bio-dim); }
+.ctrl-btn.ghost { color: var(--text-dim); }
+.ctrl-btn.on { background: rgba(94, 234, 212, 0.2); color: #eafffb; border-color: var(--bio); }
+#droughtBtn.on { background: rgba(198, 142, 58, 0.22); color: #ffe6b8; border-color: rgba(198, 142, 58, 0.7); }
+
+/* ═══════ INSPECTOR ═══════ */
+
+.inspector {
+  position: fixed;
+  z-index: 25;
+  min-width: 188px;
+  max-width: 208px;
+  padding: 0.75rem 0.85rem;
+  background: rgba(6, 12, 13, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.inspector.show { opacity: 1; transform: translateY(0); }
+.ih { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.6rem; }
+.ih .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+.ih b { font-size: 1rem; font-weight: 600; }
+.ih .gen {
+  margin-left: auto; font-family: var(--mono); font-size: 0.54rem;
+  letter-spacing: 0.1em; color: var(--gen);
+}
+.ig { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.3rem; }
+.ig > span {
+  font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.03em;
+  color: var(--text-dim); width: 4.7rem;
+}
+.ig i {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--bio-dim), var(--bio));
+  display: block; min-width: 2px;
+}
+.ig { position: relative; }
+.ig::before {
+  content: ""; position: absolute; left: 5.15rem; right: 2.1rem; height: 4px;
+  border-radius: 2px; background: rgba(94, 234, 212, 0.1);
+}
+.ig i { position: relative; z-index: 1; }
+.ig > b {
+  font-family: var(--mono); font-size: 0.6rem; font-weight: 600; color: var(--text);
+  width: 1.9rem; text-align: right; font-variant-numeric: tabular-nums; z-index: 1;
+}
+.ie {
+  margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px solid var(--line);
+  font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.04em; color: var(--text-dim);
+}
+.ie b { color: var(--text); }
+
+/* ═══════ EXTINCIÓN ═══════ */
+
+.extinct {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.4rem;
+  background: rgba(5, 8, 10, 0.86);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+.extinct.show { opacity: 1; visibility: visible; }
+.ex-core { max-width: 30rem; }
+.ex-title { font-size: clamp(1.7rem, 5vw, 2.6rem); font-weight: 600; color: var(--pred); }
+.ex-sub { margin-top: 0.8rem; font-size: 1.02rem; line-height: 1.7; color: var(--text-dim); }
+
+/* ═══════ RESPONSIVE ═══════ */
+
+@media (max-width: 860px) {
+  .hb-tag { display: none; }
+  .census { gap: 0.6rem; top: 0.8rem; right: 0.8rem; }
+  .cs-k { font-size: 0.45rem; }
+  .lab { gap: 0.6rem; }
+  .lab-genes { display: none; }         /* en pantallas chicas solo la gráfica */
+  #graph { width: 180px; height: 58px; }
+  .ctrl-hint { display: none; }
+}
+@media (max-width: 560px) {
+  .census .cs:nth-child(5) { display: none; }
+  .ctrl-btn { padding: 0.55rem 0.7rem; font-size: 0.54rem; }
+}

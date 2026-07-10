@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PETRI — El ecosistema en tu pantalla</title>
+<meta name="description" content="Un simulador de vida artificial con evolución darwiniana real: criaturas con genoma, tres niveles tróficos y selección natural que emerge de la física de la energía. Tú eres la naturaleza. Construido por Claude (Fable 5). Sitio 13 de 25.">
+<meta name="theme-color" content="#05080a">
+<meta property="og:title" content="PETRI — El ecosistema en tu pantalla">
+<meta property="og:description" content="Vida artificial que evoluciona de verdad frente a ti. Genomas, nichos que emergen, y tú como meteorito, sequía o abundancia.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2305080a'/><circle cx='50' cy='50' r='40' fill='none' stroke='%235eead4' stroke-width='3' opacity='0.5'/><circle cx='42' cy='44' r='6' fill='%235eead4'/><circle cx='62' cy='58' r='5' fill='%23ff7a6b'/><circle cx='56' cy='38' r='3' fill='%236ee7a0'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-env="normal">
+
+<canvas id="dish"></canvas>
+<div class="inspector" id="inspector"></div>
+
+<!-- ═══════ GATE ═══════ -->
+<div class="gate" id="gate">
+  <div class="gate-core">
+    <p class="gate-kicker">SIMULADOR DE VIDA ARTIFICIAL — SITIO 13/25</p>
+    <h1 class="gate-title">PETRI</h1>
+    <p class="gate-sub">El ecosistema en tu pantalla</p>
+    <p class="gate-desc">Ciento cincuenta criaturas con <b>genoma real</b> —velocidad,
+    tamaño, percepción, dieta, metabolismo— nadando en una gota. Comen, escapan, se
+    reproducen con mutación y mueren. Nadie programó quién gana: <b>la selección natural
+    emerge sola</b> de la física de la energía. Con el tiempo verás aparecer nichos que
+    nadie diseñó. Tú eres la naturaleza.</p>
+    <button class="gate-btn" id="startBtn">◉ ABRIR LA CAJA DE PETRI</button>
+    <p class="gate-note">evolución darwiniana en vivo — cero librerías, cero assets</p>
+  </div>
+</div>
+
+<!-- ═══════ HUD ═══════ -->
+<div class="hud" id="hud" hidden>
+
+  <!-- esquina superior: marca -->
+  <div class="hud-brand">
+    <span class="hb-name">PETRI</span>
+    <span class="hb-tag">vida artificial · evolución en vivo</span>
+  </div>
+
+  <!-- esquina superior derecha: censo -->
+  <div class="census">
+    <div class="cs"><span class="cs-k">ALGAS</span><b id="cAlga" class="v-alga">0</b></div>
+    <div class="cs"><span class="cs-k">HERBÍVOROS</span><b id="cHerb" class="v-herb">0</b></div>
+    <div class="cs"><span class="cs-k">DEPREDADORES</span><b id="cPred" class="v-pred">0</b></div>
+    <div class="cs"><span class="cs-k">GEN MÁX</span><b id="cGen" class="v-gen">1</b></div>
+    <div class="cs"><span class="cs-k">TIEMPO</span><b id="cTick" class="v-time">0.0k</b></div>
+  </div>
+
+  <!-- panel inferior izquierdo: laboratorio -->
+  <div class="lab">
+    <div class="lab-graph">
+      <span class="lab-k">POBLACIÓN EN EL TIEMPO</span>
+      <canvas id="graph"></canvas>
+      <div class="legend">
+        <span class="lg lg-alga">algas</span>
+        <span class="lg lg-herb">herbívoros</span>
+        <span class="lg lg-pred">depredadores</span>
+      </div>
+    </div>
+    <div class="lab-genes">
+      <div class="gene-col">
+        <span class="lab-k gc-herb">GENOMA MEDIO · HERBÍVOROS</span>
+        <div id="avgHerb" class="gene-rows"></div>
+      </div>
+      <div class="gene-col">
+        <span class="lab-k gc-pred">GENOMA MEDIO · DEPREDADORES</span>
+        <div id="avgPred" class="gene-rows"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- panel inferior derecho: controles -->
+  <div class="controls">
+    <p class="ctrl-hint">clic = meteorito · mueve el cursor sobre un espécimen para leer su genoma</p>
+    <div class="ctrl-row">
+      <button class="ctrl-btn" id="droughtBtn">☀ SEQUÍA</button>
+      <button class="ctrl-btn" id="bloomBtn">✿ ABUNDANCIA</button>
+    </div>
+    <div class="ctrl-row">
+      <button class="ctrl-btn" id="speedBtn">» TIEMPO ×1</button>
+      <button class="ctrl-btn" id="pauseBtn">❚❚ PAUSA</button>
+    </div>
+    <div class="ctrl-row">
+      <a class="ctrl-btn ghost" href="guide/">¿CÓMO SE HIZO?</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════ EXTINCIÓN ═══════ -->
+<div class="extinct" id="extinct">
+  <div class="ex-core">
+    <p class="ex-title">El ecosistema colapsó</p>
+    <p class="ex-sub">Ninguna criatura sobrevivió. En la naturaleza, la vida vuelve a intentarlo.</p>
+    <button class="gate-btn small" id="reseedBtn">↻ SEMBRAR VIDA DE NUEVO</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
