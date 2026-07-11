@@ -653,15 +653,19 @@ el('reseedBtn').addEventListener('click', () => {
 
 /* arranque */
 const gate = el('gate');
-el('startBtn').addEventListener('click', () => {
+function cerrarGate() {
   gate.classList.add('is-gone');
   el('hud').hidden = false;
   sizeGraph();               /* el HUD ya es visible → el canvas de la gráfica tiene tamaño */
   world.running = true;
-});
+}
+el('startBtn').addEventListener('click', cerrarGate);
+gate.addEventListener('click', cerrarGate);
 
-/* la vida ya bulle detrás del gate */
+/* la caja ya bulle VIVA detrás del gate y el velo se desvanece solo */
 seed();
 sizeGraph();
+world.running = true;
 window.addEventListener('resize', sizeGraph);
 requestAnimationFrame(frame);
+setTimeout(cerrarGate, 2600);
